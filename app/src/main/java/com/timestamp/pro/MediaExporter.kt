@@ -33,8 +33,8 @@ class MediaExporter(private val context: Context) {
         val raw = context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream) ?: return null
         val x = (crop.left * raw.width).toInt().coerceIn(0, raw.width - 1)
         val y = (crop.top * raw.height).toInt().coerceIn(0, raw.height - 1)
-        val w = (crop.width * raw.width).toInt().coerceIn(16, raw.width - x)
-        val h = (crop.height * raw.height).toInt().coerceIn(16, raw.height - y)
+        val w = (crop.width() * raw.width).toInt().coerceIn(16, raw.width - x)
+        val h = (crop.height() * raw.height).toInt().coerceIn(16, raw.height - y)
         val out = Bitmap.createBitmap(raw, x, y, w, h).copy(Bitmap.Config.ARGB_8888, true)
 
         if (stamp.enabled) {
