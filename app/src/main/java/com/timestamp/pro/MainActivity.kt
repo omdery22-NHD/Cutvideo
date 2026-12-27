@@ -18,6 +18,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import java.util.Locale
 
 @UnstableApi
 class MainActivity : AppCompatActivity() {
@@ -79,7 +80,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnExport).setOnClickListener {
             if (!licenseManager.isAuthorized()) {
-                findViewById<TextView>(R.id.tvStatus).text = "Lisensi tidak aktif (\${licenseManager.deviceId()})"
+                findViewById<TextView>(R.id.tvStatus).text = "Lisensi tidak aktif (${licenseManager.deviceId()})"
                 return@setOnClickListener
             }
             val uri = selectedUri ?: return@setOnClickListener
@@ -90,7 +91,7 @@ class MainActivity : AppCompatActivity() {
             refreshTimestampPreview()
             if (!isVideo) {
                 val out = exporter.exportPhoto(uri, cropView.cropRect, stamp)
-                tvStatus.text = if (out != null) "Foto tersimpan: \$out" else "Gagal export foto"
+                tvStatus.text = if (out != null) "Foto tersimpan: $out" else "Gagal export foto"
                 return@setOnClickListener
             }
 
@@ -102,7 +103,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     tvStatus.text = res.fold(
                         onSuccess = { "Selesai! MP4 mulus tersimpan di galeri." },
-                        onFailure = { "Error export: \${it.message}" }
+                        onFailure = { "Error export: ${it.message}" }
                     )
                 }
             }
@@ -137,7 +138,9 @@ class MainActivity : AppCompatActivity() {
             StampCorner.TOP_LEFT -> Gravity.TOP or Gravity.START
         }
         tv.layoutParams = params
-        tv.text = "\${cfg.addressText}\n\${String.format("%.4f", cfg.lat)}, \${String.format("%.4f", cfg.lon)}"
+        val latStr = String.format(Locale.US, "%.4f", cfg.lat)
+        val lonStr = String.format(Locale.US, "%.4f", cfg.lon)
+        tv.text = "${cfg.addressText}\n$latStr, $lonStr"
     }
 
     override fun onDestroy() {
