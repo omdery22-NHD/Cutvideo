@@ -13,20 +13,14 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
-import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.effect.CanvasOverlay
 import androidx.media3.effect.Crop
-import androidx.media3.effect.OverlayEffect
-import androidx.media3.effect.OverlaySettings
-import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
-import com.google.common.collect.ImmutableList
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -76,33 +70,9 @@ class MediaExporter(private val context: Context) {
         val topNdc = (1f - crop.top * 2f).coerceIn(-1f, 1f)
         val cropEffect: Effect = Crop(leftNdc, rightNdc, bottomNdc, topNdc)
 
-        val videoEffects = mutableListOf<Effect>(cropEffect)
-        if (stamp.enabled) {
-            val lines = buildLines(stamp)
-            val overlay: TextureOverlay = object : CanvasOverlay() {
-                private var bitmap: Bitmap? = null
-
-                override fun configure(videoSize: Size) {
-                    val w = videoSize.width.coerceAtLeast(64)
-                    val h = videoSize.height.coerceAtLeast(64)
-                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                    drawStampOnCanvas(Canvas(bmp), w, h, stamp, lines)
-                    bitmap = bmp
-                }
-
-                override fun getBitmap(presentationTimeUs: Long): Bitmap {
-                    return bitmap ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
-                }
-
-                override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
-                    return OverlaySettings.Builder().build()
-                }
-            }
-            videoEffects.add(OverlayEffect(ImmutableList.of(overlay)))
-        }
-
+        val videoEffects: List<Effect> = listOf(cropEffect)
         val edited = EditedMediaItem.Builder(mediaItem)
-            .setEffects(Effects(emptyList<Effect>(), videoEffects))
+            .setEffects(Effects(emptyList(), videoEffects))
             .build()
 
         val transformer = Transformer.Builder(context)
